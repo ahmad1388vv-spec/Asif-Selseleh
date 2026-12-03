@@ -1,19 +1,18 @@
 import type { CategoryId } from '../lib/types'
 import { img, PHOTOS } from './images'
+import dryFruits from '../assets/cat-dry-fruits.jpg'
+import nuts from '../assets/cat-nuts.jpg'
 
 export interface Category {
-  id: CategoryId | 'offers'
+  id: CategoryId
   labelKey: string
   image: string
 }
 
+/** The four storefront worlds shown under the hero. */
 export const CATEGORIES: Category[] = [
-  { id: 'fashion', labelKey: 'cat.fashion', image: img(PHOTOS.shirtLine, 320) },
-  { id: 'beauty', labelKey: 'cat.beauty', image: img(PHOTOS.serum, 320) },
-  { id: 'home', labelKey: 'cat.home', image: img(PHOTOS.vase, 320) },
-  { id: 'rugs', labelKey: 'cat.rugs', image: img(PHOTOS.rugRed, 320) },
-  { id: 'baby', labelKey: 'cat.baby', image: img(PHOTOS.knitBrown, 320) },
-  { id: 'electronics', labelKey: 'cat.electronics', image: img(PHOTOS.headphones, 320) },
-  { id: 'accessories', labelKey: 'cat.accessories', image: img(PHOTOS.bagBrown, 320) },
-  { id: 'offers', labelKey: 'cat.offers', image: img(PHOTOS.makeup, 320) },
+  { id: 'rugs', labelKey: 'cat.rugs', image: img(PHOTOS.rugRed, 420) },
+  { id: 'fashion', labelKey: 'cat.fashion', image: img(PHOTOS.shirtLine, 420) },
+  { id: 'dryFruits', labelKey: 'cat.dryFruits', image: dryFruits },
+  { id: 'nuts', labelKey: 'cat.nuts', image: nuts },
 ]

@@ -16,10 +16,7 @@ export default function LanguageSwitcher({ layout = 'pills' }: { layout?: 'pills
 
   return (
     <div
-      className={clsx(
-        'flex items-center gap-2',
-        layout === 'pills' ? 'w-full' : 'gap-1',
-      )}
+      className={clsx('flex items-center gap-2', layout === 'pills' ? 'w-full' : 'gap-1')}
       role="group"
       aria-label="Language"
     >
@@ -32,11 +29,11 @@ export default function LanguageSwitcher({ layout = 'pills' }: { layout?: 'pills
             onClick={() => pick(l.code)}
             aria-pressed={active}
             className={clsx(
-              'flex flex-1 items-center justify-center gap-1.5 rounded-xl border text-[12px] font-semibold transition-all duration-300',
+              'flex flex-1 items-center justify-center gap-1.5 rounded-xl border text-[12px] font-semibold backdrop-blur-md transition-all duration-300',
               layout === 'pills' ? 'h-10 px-2' : 'h-8 px-2',
               active
-                ? 'border-gold/70 bg-gold-wash text-ink shadow-[0_2px_10px_-4px_rgba(234,181,51,0.8)]'
-                : 'border-ink/8 bg-white/70 text-ink-muted hover:border-ink/20 hover:text-ink',
+                ? 'border-gold bg-white/40 text-ink ring-1 ring-gold shadow-[0_2px_14px_-4px_rgba(234,181,51,0.9)]'
+                : 'border-white/60 bg-white/25 text-ink-muted hover:border-gold/50 hover:bg-white/45 hover:text-ink',
             )}
             title={l.label}
           >

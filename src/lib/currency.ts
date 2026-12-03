@@ -13,8 +13,9 @@ export interface CurrencyMeta {
 
 /**
  * Currency conversion table. `rate` is how many units of the currency equal
- * one US dollar, which is the store's base currency. Swap these for a live
- * rate feed in production — every price in the app derives from here.
+ * one US dollar, which is the store's base currency (the WooCommerce store
+ * currency is USD). Swap these for a live rate feed in production — every
+ * price in the app derives from here.
  */
 export const CURRENCIES: Record<CurrencyCode, CurrencyMeta> = {
   USD: { code: 'USD', label: 'US Dollar', labelFa: 'دلار آمریکا', labelPs: 'امریکايي ډالر', symbol: '$', rate: 1, decimals: 2 },
@@ -28,19 +29,23 @@ export function convert(usd: number, code: CurrencyCode): number {
   return usd * CURRENCIES[code].rate
 }
 
-const LOCALES: Record<Lang, string> = { en: 'en-US', fa: 'fa-IR', ps: 'ps-AF' }
-
-export function formatAmount(usd: number, code: CurrencyCode, lang: Lang): string {
+/**
+ * Prices are formatted with one fixed numeric style everywhere: Latin digits,
+ * a comma thousands separator and the currency's own decimal precision. This
+ * keeps price typography identical when the shopper switches currency, so
+ * product cards never reflow.
+ */
+export function formatAmount(usd: number, code: CurrencyCode): string {
   const meta = CURRENCIES[code]
-  return new Intl.NumberFormat(LOCALES[lang], {
+  return new Intl.NumberFormat('en-US', {
     minimumFractionDigits: meta.decimals,
     maximumFractionDigits: meta.decimals,
   }).format(convert(usd, code))
 }
 
-/** Digits only, grouped, no currency sign — used by the odometer renderer. */
-export function formatNumberParts(usd: number, code: CurrencyCode, lang: Lang): string {
-  return formatAmount(usd, code, lang)
+/** Digits only, grouped, no currency sign. */
+export function formatNumberParts(usd: number, code: CurrencyCode): string {
+  return formatAmount(usd, code)
 }
 
 export function currencyLabel(code: CurrencyCode, lang: Lang): string {

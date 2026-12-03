@@ -28,5 +28,15 @@ export default defineConfig({
     port: 3000,
     strictPort: true,
     allowedHosts: allowedHosts.length > 0 ? allowedHosts : undefined,
+    // Same-origin proxy to the WordPress + WooCommerce Store API. Keeping it on
+    // the server means no store credentials ever reach the browser.
+    proxy: {
+      '/wc': {
+        target: process.env.WC_STORE_URL || 'https://myselseleh.com',
+        changeOrigin: true,
+        secure: true,
+        rewrite: (path) => path.replace(/^\/wc/, '/wp-json/wc/store/v1'),
+      },
+    },
   },
 })

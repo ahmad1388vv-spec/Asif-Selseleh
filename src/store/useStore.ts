@@ -4,6 +4,7 @@ import { persist } from 'zustand/middleware'
 import type { CartLine, CurrencyCode, Lang, Order, Product, ProductStatus, User } from '../lib/types'
 import { translate } from '../lib/i18n'
 import { PRODUCTS } from '../data/products'
+import { fetchWooProducts } from '../lib/woocommerce'
 
 interface PlaceOrderInput {
   items: Order['items']
@@ -24,6 +25,10 @@ interface AppState {
   overrides: Record<string, ProductStatus>
   prices: Record<string, number>
   credits: number
+  /** Live catalogue from the WooCommerce Store API (never persisted). */
+  wcProducts: Product[]
+  wcStatus: 'idle' | 'loading' | 'ready' | 'error'
+  loadWooProducts: () => Promise<void>
 
   setLang: (lang: Lang) => void
   setCurrency: (currency: CurrencyCode) => void
@@ -55,6 +60,20 @@ export const useAppStore = create<AppState>()(
       overrides: {},
       prices: {},
       credits: 0,
+      wcProducts: [],
+      wcStatus: 'idle',
+
+      loadWooProducts: async () => {
+        if (get().wcStatus === 'loading' || get().wcStatus === 'ready') return
+        set({ wcStatus: 'loading' })
+        try {
+          const products = await fetchWooProducts()
+          set({ wcProducts: products, wcStatus: products.length > 0 ? 'ready' : 'error' })
+        } catch (error) {
+          console.warn('[woocommerce] live catalogue unavailable, using local catalogue', error)
+          set({ wcStatus: 'error' })
+        }
+      },
 
       setLang: (lang) => set({ lang }),
       setCurrency: (currency) => set({ currency }),
@@ -125,6 +144,18 @@ export const useAppStore = create<AppState>()(
     {
       name: 'selseleh-store-v1',
       version: 1,
+      partialize: (state) => ({
+        lang: state.lang,
+        currency: state.currency,
+        cart: state.cart,
+        wishlist: state.wishlist,
+        user: state.user,
+        orders: state.orders,
+        submissions: state.submissions,
+        overrides: state.overrides,
+        prices: state.prices,
+        credits: state.credits,
+      }),
     },
   ),
 )
@@ -169,14 +200,18 @@ export function useCatalog(): Product[] {
   const submissions = useAppStore((s) => s.submissions)
   const overrides = useAppStore((s) => s.overrides)
   const prices = useAppStore((s) => s.prices)
+  const wcProducts = useAppStore((s) => s.wcProducts)
   return useMemo(() => {
-    const base = PRODUCTS.map((p) => ({
+    // The live WooCommerce catalogue wins whenever it is available; the seeded
+    // catalogue is only a fallback while the store cannot be reached.
+    const source = wcProducts.length > 0 ? wcProducts : PRODUCTS
+    const base = source.map((p) => ({
       ...p,
       priceUSD: prices[p.id] ?? p.priceUSD,
       status: overrides[p.id] ?? p.status,
     }))
     return [...submissions.map((p) => ({ ...p, status: overrides[p.id] ?? p.status })), ...base]
-  }, [submissions, overrides, prices])
+  }, [submissions, overrides, prices, wcProducts])
 }
 
 export function useApprovedProducts(): Product[] {

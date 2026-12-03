@@ -1,34 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { clsx } from 'clsx'
 import { img, PHOTOS } from '../../data/images'
 import { useT } from '../../store/useStore'
 
 const SLIDES = [
-  {
-    key: 'hero1',
-    image: img(PHOTOS.rugRoom, 1800),
-    to: '/products?category=rugs',
-    word: 'Lineage',
-    align: 'start',
-  },
-  {
-    key: 'hero2',
-    image: img(PHOTOS.rugRed, 1800),
-    to: '/sellers/herat-weavers',
-    word: 'Herat',
-    align: 'start',
-  },
-  {
-    key: 'hero3',
-    image: img(PHOTOS.vanity, 1800),
-    to: '/products?category=beauty',
-    word: 'Nūr',
-    align: 'end',
-  },
+  { key: 'hero1', image: img(PHOTOS.rugRoom, 2000), to: '/products?category=rugs', align: 'start' },
+  { key: 'hero2', image: img(PHOTOS.rugRed, 2000), to: '/sellers/herat-weavers', align: 'start' },
+  { key: 'hero3', image: img(PHOTOS.shirtLine, 2000), to: '/products?category=fashion', align: 'end' },
+  { key: 'hero4', image: img(PHOTOS.makeup, 2000), to: '/products?category=dryFruits', align: 'start' },
+  { key: 'hero5', image: img(PHOTOS.jewelry, 2000), to: '/products?category=nuts', align: 'end' },
 ]
+
+const AUTOPLAY_MS = 5000
+const FADE_S = 0.5
 
 export default function HeroSlider() {
   const t = useT()
@@ -42,7 +29,7 @@ export default function HeroSlider() {
 
   useEffect(() => {
     if (paused) return
-    timer.current = window.setTimeout(() => go(index + 1), 6800)
+    timer.current = window.setTimeout(() => go(index + 1), AUTOPLAY_MS)
     return () => {
       if (timer.current) window.clearTimeout(timer.current)
     }
@@ -52,129 +39,109 @@ export default function HeroSlider() {
 
   return (
     <section
-      className="relative"
+      className="relative w-full overflow-hidden bg-ink"
       aria-roledescription="carousel"
       aria-label="Featured collections"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="shell">
-        <div className="relative overflow-hidden rounded-[26px] bg-sand sm:rounded-[32px]">
-          <div className="relative h-[490px] sm:h-[560px] lg:h-[640px]">
-            <AnimatePresence initial={false} mode="popLayout">
-              <motion.div
-                key={slide.key}
-                initial={{ opacity: 0, scale: 1.06 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ opacity: { duration: 0.9 }, scale: { duration: 7, ease: 'linear' } }}
-                className="absolute inset-0"
-              >
-                <img
-                  src={slide.image}
-                  alt=""
-                  className="h-full w-full object-cover"
-                />
-              </motion.div>
-            </AnimatePresence>
+      <motion.div
+        className="relative h-[360px] w-full sm:h-[460px] lg:h-[560px] xl:h-[620px]"
+        drag="x"
+        dragConstraints={{ left: 0, right: 0 }}
+        dragElastic={0.08}
+        onDragEnd={(_, info) => {
+          if (info.offset.x < -50) go(index + 1)
+          else if (info.offset.x > 50) go(index - 1)
+        }}
+      >
+        {SLIDES.map((s, i) => (
+          <motion.div
+            key={s.key}
+            initial={false}
+            animate={{ opacity: i === index ? 1 : 0 }}
+            transition={{ duration: FADE_S, ease: 'easeInOut' }}
+            className={clsx('absolute inset-0', i === index ? 'z-[1]' : 'pointer-events-none z-0')}
+            aria-hidden={i !== index}
+          >
+            <img
+              src={s.image}
+              alt=""
+              draggable={false}
+              className="h-full w-full select-none object-cover object-center"
+            />
+          </motion.div>
+        ))}
 
-            <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/25 to-ink/5" />
-            <div className="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-ink/45 via-transparent to-transparent" />
+        <div className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-t from-ink/80 via-ink/25 to-ink/5" />
+        <div className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-r from-ink/50 via-transparent to-transparent rtl:bg-gradient-to-l" />
 
-            {/* oversized serif watermark */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-2 start-4 select-none font-display text-[92px] leading-none text-ivory/15 sm:start-8 sm:text-[150px] lg:text-[190px]"
-            >
-              {slide.word}
+        <div
+          className={clsx(
+            'absolute inset-x-0 bottom-0 z-[3] flex flex-col px-5 pb-16 sm:px-10 sm:pb-20 lg:px-16 lg:pb-24',
+            slide.align === 'end' ? 'items-end text-end' : 'items-start text-start',
+          )}
+        >
+          <motion.div
+            key={`${slide.key}-copy`}
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: FADE_S, ease: [0.22, 1, 0.36, 1] }}
+            className={clsx('max-w-xl', slide.align === 'end' && 'ms-auto')}
+          >
+            <span className="inline-flex items-center gap-2 rounded-full border border-ivory/25 bg-ivory/10 px-3 py-1.5 text-[9.5px] font-semibold uppercase tracking-[0.22em] text-ivory backdrop-blur">
+              <span className="h-1 w-1 rounded-full bg-gold" />
+              {t(`home.${slide.key}.kicker`)}
             </span>
-
-            <div
-              className={clsx(
-                'absolute inset-x-0 bottom-0 flex flex-col p-6 pb-16 sm:p-10 sm:pb-20 lg:p-14 lg:pb-24',
-                slide.align === 'end' ? 'items-end text-end' : 'items-start text-start',
-              )}
-            >
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={`${slide.key}-copy`}
-                  initial={{ opacity: 0, y: 26 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                  className={clsx('max-w-xl', slide.align === 'end' && 'ms-auto')}
-                >
-                  <span className="inline-flex items-center gap-2 rounded-full border border-ivory/25 bg-ivory/10 px-3 py-1.5 text-[9.5px] font-semibold uppercase tracking-[0.22em] text-ivory backdrop-blur">
-                    <span className="h-1 w-1 rounded-full bg-gold" />
-                    {t(`home.${slide.key}.kicker`)}
-                  </span>
-                  <h1 className="h-serif mt-4 text-balance text-[40px] leading-[0.92] text-ivory sm:text-[58px] lg:text-[76px]">
-                    {t(`home.${slide.key}.title`)}
-                  </h1>
-                  <p className="mt-4 max-w-md text-[13px] leading-relaxed text-ivory/80 sm:text-[14px]">
-                    {t(`home.${slide.key}.sub`)}
-                  </p>
-                  <div className="mt-7 flex items-center gap-3">
-                    <Link to={slide.to} className="btn-gold h-11 px-6 text-[12.5px]">
-                      {t(`home.${slide.key}.cta`)}
-                      <ArrowRight size={14} className="rtl:rotate-180" />
-                    </Link>
-                    <Link
-                      to="/products"
-                      className="inline-flex h-11 items-center gap-2 rounded-full border border-ivory/25 px-5 text-[12.5px] font-medium text-ivory transition-colors hover:bg-ivory/10"
-                    >
-                      {t('common.viewAll')}
-                      <ArrowUpRight size={13} />
-                    </Link>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </div>
-
-          {/* controls */}
-          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between px-6 pb-4 sm:px-10 sm:pb-5 lg:px-14">
-            <div className="flex items-center gap-2">
-              {SLIDES.map((s, i) => (
-                <button
-                  key={s.key}
-                  onClick={() => go(i)}
-                  aria-label={`Slide ${i + 1}`}
-                  aria-current={i === index}
-                  className="group relative h-1 overflow-hidden rounded-full bg-ivory/25 transition-all duration-500"
-                  style={{ width: i === index ? 44 : 18 }}
-                >
-                  {i === index && (
-                    <motion.span
-                      key={`${index}-${paused}`}
-                      initial={{ width: '0%' }}
-                      animate={{ width: paused ? '35%' : '100%' }}
-                      transition={{ duration: paused ? 0.3 : 6.8, ease: 'linear' }}
-                      className="absolute inset-y-0 start-0 rounded-full bg-gold"
-                    />
-                  )}
-                </button>
-              ))}
-            </div>
-            <div className="hidden items-center gap-2 sm:flex">
-              <button
-                onClick={() => go(index - 1)}
-                aria-label="Previous slide"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-ivory/25 text-ivory transition-colors hover:bg-ivory/15"
-              >
-                <ChevronLeft size={15} className="rtl:rotate-180" />
-              </button>
-              <button
-                onClick={() => go(index + 1)}
-                aria-label="Next slide"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-ivory/25 text-ivory transition-colors hover:bg-ivory/15"
-              >
-                <ChevronRight size={15} className="rtl:rotate-180" />
-              </button>
-            </div>
-          </div>
+            <h1 className="h-serif mt-4 text-balance text-[38px] leading-[0.94] text-ivory sm:text-[56px] lg:text-[72px]">
+              {t(`home.${slide.key}.title`)}
+            </h1>
+            <p className="mt-3 max-w-md text-[12.5px] leading-relaxed text-ivory/80 sm:text-[14px]">
+              {t(`home.${slide.key}.sub`)}
+            </p>
+            <Link to={slide.to} className="btn-gold mt-6 h-11 px-6 text-[12.5px]">
+              {t(`home.${slide.key}.cta`)}
+              <ArrowRight size={14} className="rtl:rotate-180" />
+            </Link>
+          </motion.div>
         </div>
-      </div>
+
+        <div className="absolute inset-x-0 bottom-0 z-[4] flex items-center justify-center gap-2.5 px-5 pb-5 sm:justify-between sm:px-10 lg:px-16">
+          <div className="hidden items-center gap-2 sm:flex">
+            <button
+              onClick={() => go(index - 1)}
+              aria-label="Previous slide"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-ivory/25 text-ivory transition-colors hover:bg-ivory/15"
+            >
+              <ChevronLeft size={15} className="rtl:rotate-180" />
+            </button>
+            <button
+              onClick={() => go(index + 1)}
+              aria-label="Next slide"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-ivory/25 text-ivory transition-colors hover:bg-ivory/15"
+            >
+              <ChevronRight size={15} className="rtl:rotate-180" />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {SLIDES.map((s, i) => (
+              <button
+                key={s.key}
+                onClick={() => go(i)}
+                aria-label={`Slide ${i + 1}`}
+                aria-current={i === index}
+                className={clsx(
+                  'rounded-full transition-all duration-500',
+                  i === index ? 'h-2 w-7 bg-gold' : 'h-2 w-2 bg-ivory/45 hover:bg-ivory/80',
+                )}
+              />
+            ))}
+          </div>
+
+          <div className="hidden w-[82px] sm:block" aria-hidden="true" />
+        </div>
+      </motion.div>
     </section>
   )
 }

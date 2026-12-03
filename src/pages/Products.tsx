@@ -145,7 +145,7 @@ export default function Products() {
                 >
                   {t('common.viewAll')}
                 </button>
-                {CATEGORIES.filter((c) => c.id !== 'offers').map((c) => (
+                {CATEGORIES.map((c) => (
                   <button
                     key={c.id}
                     onClick={() => patch('category', c.id as CategoryId)}

@@ -8,6 +8,8 @@ export type CategoryId =
   | 'baby'
   | 'electronics'
   | 'accessories'
+  | 'dryFruits'
+  | 'nuts'
 
 export type Tag = 'best' | 'new' | 'trending' | 'recommended' | 'deal'
 export type ProductStatus = 'approved' | 'pending' | 'rejected'
@@ -44,6 +46,10 @@ export interface Product {
   stock: number
   status: ProductStatus
   createdAt: string
+  /** Present when the product comes from the live WooCommerce store. */
+  wcId?: number
+  wcType?: string
+  wcVariations?: { id: number; attributes: { name: string; value: string }[] }[]
 }
 
 export interface Seller {

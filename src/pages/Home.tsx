@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, Globe2, RotateCcw, ShieldCheck } from 'lucide-react'
 import HeroSlider from '../components/shop/HeroSlider'
-import SearchBar from '../components/shop/SearchBar'
 import CategoryRail from '../components/shop/CategoryRail'
 import ProductCard from '../components/shop/ProductCard'
 import ProductRail from '../components/shop/ProductRail'
 import PromoBanner from '../components/shop/PromoBanner'
+import VipShowcase from '../components/shop/VipShowcase'
 import SellerCard from '../components/shop/SellerCard'
 import SectionHeading from '../components/shop/SectionHeading'
 import DealsCountdown from '../components/shop/DealsCountdown'
@@ -21,21 +21,21 @@ export default function Home() {
   const t = useT()
   const products = useApprovedProducts()
 
-  const best = products.filter((p) => has(p, 'best')).slice(0, 7)
+  const bestTagged = products.filter((p) => has(p, 'best')).slice(0, 8)
+  const best = bestTagged.length > 0 ? bestTagged : products.slice(0, 8)
   const fresh = products.filter((p) => has(p, 'new')).slice(0, 4)
   const trending = products.filter((p) => has(p, 'trending')).slice(0, 6)
   const recommended = products.filter((p) => has(p, 'recommended')).slice(0, 4)
   const deals = products.filter((p) => p.compareAtUSD).slice(0, 4)
+  const vip = [...products].sort((a, b) => b.rating - a.rating || b.reviews - a.reviews).slice(0, 6)
 
   return (
-    <div className="pt-4 lg:pt-7">
+    <div>
+      {/* 1 · Hero — full-bleed, edge to edge */}
       <HeroSlider />
 
-      <div className="mt-6 lg:mt-9">
-        <SearchBar />
-      </div>
-
-      <section className="mt-9 lg:mt-14" aria-label={t('home.catTitle')}>
+      {/* 2 · Categories — directly below the hero */}
+      <section className="mt-8 lg:mt-12" aria-label={t('home.catTitle')}>
         <div className="shell mb-5 flex items-end justify-between gap-4">
           <div>
             <p className="eyebrow">{t('home.catSub')}</p>
@@ -52,8 +52,8 @@ export default function Home() {
         <CategoryRail />
       </section>
 
-      {/* Best sellers — asymmetric grid */}
-      <section className="mt-14 lg:mt-24" aria-label={t('home.bestSellers')}>
+      {/* 3 · Products — directly below the categories */}
+      <section className="mt-12 lg:mt-16" aria-label={t('home.bestSellers')}>
         <div className="shell">
           <SectionHeading
             eyebrow={t('home.eyebrow')}
@@ -62,18 +62,18 @@ export default function Home() {
             viewAllTo="/products?sort=rating"
           />
         </div>
-        <div className="shell mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:mt-8 lg:grid-cols-4">
-          {best.map((p, i) => (
-            <Reveal key={p.id} delay={i * 40} className={i === 0 ? 'col-span-2' : ''}>
-              <ProductCard product={p} size={i === 0 ? 'large' : 'default'} />
-            </Reveal>
-          ))}
+        <div className="mt-6 lg:mt-8">
+          <ProductRail products={best} />
         </div>
       </section>
 
-      <div className="mt-14 lg:mt-24">
+      {/* 4 · Promotional banner — directly below the product section */}
+      <div className="mt-14 lg:mt-20">
         <PromoBanner />
       </div>
+
+      {/* 5 · Selseleh VIP — directly below the promotional banner */}
+      <VipShowcase products={vip} />
 
       {/* New arrivals */}
       <section className="mt-14 lg:mt-24" aria-label={t('home.newArrivals')}>

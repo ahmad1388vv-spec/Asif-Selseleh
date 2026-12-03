@@ -65,7 +65,7 @@ export default function Footer() {
                 {CATEGORIES.slice(0, 6).map((c) => (
                   <li key={c.id}>
                     <Link
-                      to={c.id === 'offers' ? '/deals' : `/products?category=${c.id}`}
+                      to={`/products?category=${c.id}`}
                       className="text-[12.5px] text-ink-muted transition-colors hover:text-ink"
                     >
                       {t(c.labelKey)}

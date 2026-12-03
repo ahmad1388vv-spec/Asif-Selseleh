@@ -11,7 +11,12 @@ import { dirOf } from '../../lib/i18n'
 
 export default function Layout() {
   const lang = useAppStore((s) => s.lang)
+  const loadWooProducts = useAppStore((s) => s.loadWooProducts)
   const { pathname } = useLocation()
+
+  useEffect(() => {
+    void loadWooProducts()
+  }, [loadWooProducts])
 
   useEffect(() => {
     const dir = dirOf(lang)

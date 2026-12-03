@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import {
   BadgeCheck,
@@ -14,6 +14,7 @@ import {
 import { clsx } from 'clsx'
 import { useApprovedProducts, useAppStore, useT, useUI } from '../store/useStore'
 import { productText, sellerText } from '../lib/i18n'
+import { wcAddToCart, wcVariationId } from '../lib/woocommerce'
 import { sellerById } from '../data/sellers'
 import { REVIEW_POOL } from '../data/content'
 import Price from '../components/ui/Price'
@@ -29,6 +30,7 @@ export default function ProductDetail() {
   const toggleWishlist = useAppStore((s) => s.toggleWishlist)
   const addToCart = useAppStore((s) => s.addToCart)
   const pushToast = useUI((s) => s.pushToast)
+  const wcStatus = useAppStore((s) => s.wcStatus)
   const products = useApprovedProducts()
 
   const product = products.find((p) => p.slug === slug)
@@ -38,6 +40,12 @@ export default function ProductDetail() {
   const [color, setColor] = useState<string | undefined>(product?.colors?.[0]?.name)
   const [justAdded, setJustAdded] = useState(false)
 
+  useEffect(() => {
+    setSize(product?.sizes?.[0])
+    setColor(product?.colors?.[0]?.name)
+    setImage(0)
+  }, [product?.id])
+
   const related = useMemo(
     () =>
       products
@@ -46,7 +54,17 @@ export default function ProductDetail() {
     [products, product],
   )
 
-  if (!product) return <Navigate to="/products" replace />
+  if (!product) {
+    // Wait for the live WooCommerce catalogue before treating a slug as missing.
+    if (wcStatus === 'idle' || wcStatus === 'loading') {
+      return (
+        <div className="shell flex justify-center py-24" aria-busy="true">
+          <span className="h-6 w-6 animate-spin rounded-full border-2 border-gold/30 border-t-gold" />
+        </div>
+      )
+    }
+    return <Navigate to="/products" replace />
+  }
 
   const text = productText(product, lang)
   const seller = sellerById(product.sellerId)
@@ -58,6 +76,7 @@ export default function ProductDetail() {
 
   const add = () => {
     addToCart(product.id, qty, size, color)
+    void wcAddToCart(product, qty, wcVariationId(product, size))
     pushToast(`${text.name} · ${t('misc.added')}`)
     setJustAdded(true)
     window.setTimeout(() => setJustAdded(false), 1800)
@@ -280,22 +299,24 @@ export default function ProductDetail() {
             ))}
           </div>
 
-          <Link
-            to={`/sellers/${seller.slug}`}
-            className="mt-3 flex items-center gap-3 rounded-2xl border border-line bg-white p-3 transition-colors hover:border-gold/50"
-          >
-            <img src={seller.logo} alt="" className="h-11 w-11 rounded-full object-cover" />
-            <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink">
-                {sellerCopy.name}
-                {seller.verified && <BadgeCheck size={12} className="text-gold-deep" />}
-              </p>
-              <p className="truncate text-[11px] text-ink-muted">
-                {sellerCopy.tagline} · {t('product.sellerSince', { y: seller.since })}
-              </p>
-            </div>
-            <ChevronRight size={15} className="text-ink-faint rtl:rotate-180" />
-          </Link>
+          {!product.wcId && (
+            <Link
+              to={`/sellers/${seller.slug}`}
+              className="mt-3 flex items-center gap-3 rounded-2xl border border-line bg-white p-3 transition-colors hover:border-gold/50"
+            >
+              <img src={seller.logo} alt="" className="h-11 w-11 rounded-full object-cover" />
+              <div className="min-w-0 flex-1">
+                <p className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink">
+                  {sellerCopy.name}
+                  {seller.verified && <BadgeCheck size={12} className="text-gold-deep" />}
+                </p>
+                <p className="truncate text-[11px] text-ink-muted">
+                  {sellerCopy.tagline} · {t('product.sellerSince', { y: seller.since })}
+                </p>
+              </div>
+              <ChevronRight size={15} className="text-ink-faint rtl:rotate-180" />
+            </Link>
+          )}
         </div>
       </div>
 

@@ -52,19 +52,22 @@ export default function Header() {
           scrolled ? 'glass border-b border-line shadow-[0_10px_30px_-24px_rgba(37,37,37,0.5)]' : 'bg-ivory',
         )}
       >
-        <div className="shell flex h-16 items-center gap-2 lg:h-[78px] lg:gap-6">
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(true)}
-            aria-label={t('common.mainMenu')}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-sand"
-          >
-            <Menu size={20} strokeWidth={1.7} />
-          </button>
+        <div className="shell flex h-16 items-center justify-between gap-2 lg:h-[78px] lg:gap-6">
+          {/* Brand: on mobile this group sits on the right; on desktop at the start. */}
+          <div className="order-2 flex items-center gap-1 sm:order-1 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              aria-label={t('common.mainMenu')}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-sand"
+            >
+              <Menu size={20} strokeWidth={1.7} />
+            </button>
 
-          <Logo size="md" className="shrink-0" />
+            <Logo size="md" className="shrink-0" />
+          </div>
 
-          <nav className="ms-4 hidden items-center gap-1 lg:flex" aria-label="Primary">
+          <nav className="order-2 hidden items-center gap-1 lg:flex" aria-label="Primary">
             {HEADER_NAV.map((item) => (
               <NavLink
                 key={item.to}
@@ -93,22 +96,34 @@ export default function Header() {
             ))}
           </nav>
 
-          <div className="ms-auto flex items-center gap-1.5 sm:gap-2">
+          {/* Mobile: cart, search, currency on the left. Desktop: search, currency, wishlist, account, cart. */}
+          <div className="order-1 flex items-center gap-1.5 sm:order-3 sm:gap-2">
+            <Link
+              to="/cart"
+              aria-label={t('common.cart')}
+              className="order-1 relative flex h-10 w-10 items-center justify-center gap-1.5 rounded-full bg-ink text-ivory transition-all duration-300 hover:bg-ink-soft sm:order-5 sm:w-auto sm:px-3.5"
+            >
+              <ShoppingBag size={16} strokeWidth={1.8} />
+              <span className="tabular text-[11px] font-semibold sm:text-[12px]">{cartCount}</span>
+            </Link>
+
             <button
               type="button"
               onClick={() => setSearchOpen((v) => !v)}
               aria-label={t('common.search')}
-              className="hidden h-9 w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-sand sm:flex"
+              className="order-2 flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-sand sm:order-1 sm:h-9 sm:w-9"
             >
               {searchOpen ? <X size={17} strokeWidth={1.8} /> : <Search size={17} strokeWidth={1.8} />}
             </button>
 
-            <CurrencySwitcher />
+            <div className="order-3 sm:order-2">
+              <CurrencySwitcher />
+            </div>
 
             <Link
               to="/wishlist"
               aria-label={t('common.wishlist')}
-              className="relative hidden h-9 w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-sand sm:flex"
+              className="order-4 relative hidden h-9 w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-sand sm:flex"
             >
               <Heart size={17} strokeWidth={1.8} />
               {wishlist.length > 0 && (
@@ -121,18 +136,9 @@ export default function Header() {
             <Link
               to={user ? '/profile' : '/login'}
               aria-label={user ? t('common.profile') : t('common.login')}
-              className="hidden h-9 w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-sand sm:flex"
+              className="order-5 hidden h-9 w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-sand sm:flex"
             >
               <UserRound size={17} strokeWidth={1.8} />
-            </Link>
-
-            <Link
-              to="/cart"
-              aria-label={t('common.cart')}
-              className="relative flex h-10 w-10 items-center justify-center gap-1.5 rounded-full bg-ink text-ivory transition-all duration-300 hover:bg-ink-soft sm:w-auto sm:px-3.5"
-            >
-              <ShoppingBag size={16} strokeWidth={1.8} />
-              <span className="tabular text-[11px] font-semibold sm:text-[12px]">{cartCount}</span>
             </Link>
           </div>
         </div>
