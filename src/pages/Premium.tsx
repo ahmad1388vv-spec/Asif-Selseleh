@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { clsx } from 'clsx'
 import Price from '../components/ui/Price'
-import VipProductCard from '../components/vip/VipProductCard'
+import VipProductCarousel from '../components/vip/VipProductCarousel'
 import { useApprovedProducts, useAppStore, useT } from '../store/useStore'
 import { PREMIUM_TIERS } from '../data/content'
 
@@ -136,11 +136,12 @@ export default function Premium() {
           </Link>
         </div>
 
-        <div className="mt-7 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
-          {vipProducts.map((p) => (
-            <VipProductCard key={p.id} product={p} />
-          ))}
-        </div>
+        <VipProductCarousel
+          products={vipProducts}
+          title={t('vip.todayPicks')}
+          subtitle={t('vip.pickedCount', { n: vipProducts.length })}
+          className="mt-7"
+        />
       </section>
 
       {/* Membership plans (preserved from the existing membership feature) */}
