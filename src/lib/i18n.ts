@@ -288,6 +288,10 @@ const en: Dict = {
   'vip.outStock': 'Sold out',
   'vip.scrollPrev': 'Previous',
   'vip.scrollNext': 'Next',
+  'vip.todayPicks': "Today's picks",
+  'vip.pickedCount': '{n} selected products',
+  'vip.warranty': '7-day guarantee',
+  'vip.freeShip': 'Free shipping',
 
   'premium.title': 'Selseleh VIP',
   'premium.sub': 'Earlier access, quieter prices, a concierge who answers.',
@@ -714,6 +718,10 @@ const fa: Dict = {
   'vip.outStock': 'ناموجود',
   'vip.scrollPrev': 'پیشین',
   'vip.scrollNext': 'بعدی',
+  'vip.todayPicks': 'منتخب‌های امروز',
+  'vip.pickedCount': '{n} محصول منتخب',
+  'vip.warranty': '۷ روز ضمانت',
+  'vip.freeShip': 'ارسال رایگان',
 
   'premium.title': 'سلسله VIP',
   'premium.sub': 'دسترسی زودتر، قیمت آرام‌تر، همراهی که پاسخ می‌دهد.',
@@ -1140,6 +1148,10 @@ const ps: Dict = {
   'vip.outStock': 'نه موجود',
   'vip.scrollPrev': 'مخکینی',
   'vip.scrollNext': 'بل',
+  'vip.todayPicks': 'د نن غوره توبونه',
+  'vip.pickedCount': '{n} غوره شوي محصولات',
+  'vip.warranty': '۷ ورځې تضمین',
+  'vip.freeShip': 'وړیا رسول',
 
   'premium.title': 'سلسله VIP',
   'premium.sub': 'ژر لاسرسی، ارامه بیې، او هغه همکار چې ځواب وایي.',
