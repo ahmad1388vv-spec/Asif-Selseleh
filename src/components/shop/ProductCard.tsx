@@ -45,7 +45,7 @@ export default function ProductCard({ product, size = 'default', className }: Pr
   return (
     <article
       className={clsx(
-        'group flex h-full flex-col overflow-hidden rounded-[20px] border border-black/5 bg-white shadow-card transition-shadow duration-500 hover:shadow-soft',
+        'group flex h-full flex-col overflow-hidden rounded-[16px] border border-black/5 bg-white shadow-card transition-shadow duration-500 hover:shadow-soft sm:rounded-[20px]',
         className,
       )}
     >
@@ -83,19 +83,19 @@ export default function ProductCard({ product, size = 'default', className }: Pr
           aria-label={t('common.wishlist')}
           aria-pressed={saved}
           className={clsx(
-            'absolute end-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full border border-white/60 backdrop-blur transition-all duration-300',
+            'absolute end-2 top-2 flex h-7 w-7 items-center justify-center rounded-full border border-white/60 backdrop-blur transition-all duration-300 sm:end-2.5 sm:top-2.5 sm:h-8 sm:w-8',
             saved ? 'bg-ink text-gold' : 'bg-white/85 text-ink hover:bg-white',
           )}
         >
-          <Heart size={14} strokeWidth={2} className={saved ? 'fill-gold' : ''} />
+          <Heart size={13} strokeWidth={2} className={saved ? 'fill-gold' : ''} />
         </button>
       </div>
 
-      <div className="flex flex-1 flex-col px-3 pb-3 pt-2.5">
+      <div className="flex flex-1 flex-col px-2.5 pb-2.5 pt-2 sm:px-3 sm:pb-3 sm:pt-2.5">
         <h3
           className={clsx(
-            'line-clamp-1 font-semibold text-ink',
-            size === 'large' ? 'text-[14.5px]' : 'text-[13px]',
+            'line-clamp-1 font-semibold leading-snug text-ink',
+            size === 'large' ? 'text-[14.5px]' : 'text-[11.5px] sm:text-[13px]',
           )}
         >
           <Link to={`/product/${product.slug}`} className="hover:text-gold-deep">
@@ -103,28 +103,33 @@ export default function ProductCard({ product, size = 'default', className }: Pr
           </Link>
         </h3>
 
-        <div className="mt-1 flex min-w-0 items-center gap-1.5">
-          <Stars rating={product.rating} size={10} />
-          <span className="truncate text-[10px] text-ink-faint">({product.reviews})</span>
+        {text.blurb && (
+          <p className="mt-0.5 line-clamp-1 text-[9.5px] leading-tight text-ink-faint sm:text-[10.5px]">
+            {text.blurb}
+          </p>
+        )}
+
+        <div className="mt-1 flex min-w-0 items-center">
+          <Stars rating={product.rating} count={product.reviews} size={9} showRating={false} />
         </div>
 
-        <div className="mt-auto flex items-end justify-between gap-2 pt-2">
+        <div className="mt-auto flex items-end justify-between gap-1.5 pt-1.5 sm:gap-2 sm:pt-2">
           <div className="flex min-w-0 flex-col leading-none">
             {product.compareAtUSD && (
-              <Price usd={product.compareAtUSD} strike className="mb-0.5 text-[10px]" />
+              <Price usd={product.compareAtUSD} strike className="mb-0.5 text-[9px] sm:text-[10px]" />
             )}
             <Price
               usd={product.priceUSD}
-              className={size === 'large' ? 'text-[15px]' : 'text-[13px]'}
+              className={size === 'large' ? 'text-[15px]' : 'text-[12px] sm:text-[13px]'}
             />
           </div>
           <button
             type="button"
             onClick={quickAdd}
             aria-label={t('common.addToCart')}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold text-ink transition-all duration-300 hover:bg-gold-deep hover:shadow-gold active:scale-95"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold text-ink transition-all duration-300 hover:bg-gold-deep hover:shadow-gold active:scale-95 sm:h-8 sm:w-8"
           >
-            <Plus size={15} strokeWidth={2.4} />
+            <Plus size={13} strokeWidth={2.4} />
           </button>
         </div>
       </div>

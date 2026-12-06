@@ -24,18 +24,18 @@ export default function SectionHeading({
   return (
     <div
       className={clsx(
-        'flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between',
+        'flex items-center justify-between gap-3 sm:items-end',
         align === 'center' && 'sm:flex-col sm:items-center sm:text-center',
         className,
       )}
     >
-      <div className={clsx('max-w-2xl', align === 'center' && 'mx-auto')}>
-        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-        <h2 className="h-serif mt-2 text-[30px] leading-[1.02] text-ink sm:text-[40px] lg:text-[46px]">
+      <div className={clsx('min-w-0 max-w-2xl', align === 'center' && 'sm:mx-auto')}>
+        {eyebrow && <p className="eyebrow hidden sm:block">{eyebrow}</p>}
+        <h2 className="h-serif text-[19px] leading-tight text-ink sm:mt-2 sm:text-[40px] sm:leading-[1.02] lg:text-[46px]">
           {title}
         </h2>
         {subtitle && (
-          <p className="mt-2.5 max-w-lg text-[13px] leading-relaxed text-ink-muted sm:text-[13.5px]">
+          <p className="mt-0.5 hidden max-w-lg text-[11px] leading-relaxed text-ink-muted sm:mt-2.5 sm:block sm:text-[13.5px]">
             {subtitle}
           </p>
         )}
@@ -43,7 +43,7 @@ export default function SectionHeading({
       {viewAllTo && (
         <Link
           to={viewAllTo}
-          className="group inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-ink/12 bg-white/60 px-4 py-2 text-[12px] font-semibold text-ink transition-all duration-300 hover:border-gold hover:bg-gold/10 sm:self-auto"
+          className="group inline-flex shrink-0 items-center gap-1.5 text-[11.5px] font-semibold text-ink-muted transition-all duration-300 hover:text-ink sm:gap-2 sm:rounded-full sm:border sm:border-ink/12 sm:bg-white/60 sm:px-4 sm:py-2 sm:text-[12px] sm:text-ink sm:hover:border-gold sm:hover:bg-gold/10"
         >
           {t('common.viewAll')}
           <ArrowRight

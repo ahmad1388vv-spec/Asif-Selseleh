@@ -6,11 +6,14 @@ export default function Stars({
   count,
   className,
   size = 12,
+  showRating = true,
 }: {
   rating: number
   count?: number
   className?: string
   size?: number
+  /** Hide the numeric rating and keep only the review count. */
+  showRating?: boolean
 }) {
   return (
     <span className={clsx('inline-flex items-center gap-1.5', className)}>
@@ -24,9 +27,13 @@ export default function Stars({
           />
         ))}
       </span>
-      <span className="text-[11px] font-medium text-ink-muted tabular">
-        {rating.toFixed(1)}
-        {count !== undefined && <span className="text-ink-faint"> ({count})</span>}
+      <span className="text-[10px] font-medium text-ink-muted tabular sm:text-[11px]">
+        {showRating && rating.toFixed(1)}
+        {count !== undefined && (
+          <span className="text-ink-faint">
+            {showRating && ' '}({count})
+          </span>
+        )}
       </span>
     </span>
   )

@@ -16,13 +16,13 @@ export default function ProductRail({ products }: { products: Product[] }) {
     <div className="relative">
       <div
         ref={ref}
-        className="rail gap-3 px-5 pb-2 sm:gap-5 sm:px-8 lg:px-12"
+        className="rail gap-2.5 px-5 pb-2 sm:gap-5 sm:px-8 lg:px-12"
         style={{ scrollPaddingInline: '1.25rem' }}
       >
         {products.map((p) => (
           <div
             key={p.id}
-            className="w-[44vw] max-w-[190px] shrink-0 sm:w-[220px] sm:max-w-none lg:w-[248px]"
+            className="w-[30vw] max-w-[124px] shrink-0 sm:w-[220px] sm:max-w-none lg:w-[248px]"
           >
             <ProductCard product={p} />
           </div>

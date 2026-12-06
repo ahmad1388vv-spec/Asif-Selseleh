@@ -39,14 +39,14 @@ export default function HeroSlider() {
 
   return (
     <section
-      className="relative w-full overflow-hidden bg-ink"
+      className="relative mx-5 mt-3 overflow-hidden rounded-[26px] bg-ink sm:mx-0 sm:mt-0 sm:rounded-none"
       aria-roledescription="carousel"
       aria-label="Featured collections"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
       <motion.div
-        className="relative h-[360px] w-full sm:h-[460px] lg:h-[560px] xl:h-[620px]"
+        className="relative h-[330px] w-full sm:h-[460px] lg:h-[560px] xl:h-[620px]"
         drag="x"
         dragConstraints={{ left: 0, right: 0 }}
         dragElastic={0.08}
@@ -78,7 +78,7 @@ export default function HeroSlider() {
 
         <div
           className={clsx(
-            'absolute inset-x-0 bottom-0 z-[3] flex flex-col px-5 pb-16 sm:px-10 sm:pb-20 lg:px-16 lg:pb-24',
+            'absolute inset-x-0 bottom-0 z-[3] flex flex-col px-5 pb-14 sm:px-10 sm:pb-20 lg:px-16 lg:pb-24',
             slide.align === 'end' ? 'items-end text-end' : 'items-start text-start',
           )}
         >
@@ -93,13 +93,13 @@ export default function HeroSlider() {
               <span className="h-1 w-1 rounded-full bg-gold" />
               {t(`home.${slide.key}.kicker`)}
             </span>
-            <h1 className="h-serif mt-4 text-balance text-[38px] leading-[0.94] text-ivory sm:text-[56px] lg:text-[72px]">
+            <h1 className="h-serif mt-3 text-balance text-[32px] leading-[0.96] text-ivory sm:mt-4 sm:text-[56px] sm:leading-[0.94] lg:text-[72px]">
               {t(`home.${slide.key}.title`)}
             </h1>
-            <p className="mt-3 max-w-md text-[12.5px] leading-relaxed text-ivory/80 sm:text-[14px]">
+            <p className="mt-2.5 max-w-md text-[11.5px] leading-relaxed text-ivory/80 sm:mt-3 sm:text-[14px]">
               {t(`home.${slide.key}.sub`)}
             </p>
-            <Link to={slide.to} className="btn-gold mt-6 h-11 px-6 text-[12.5px]">
+            <Link to={slide.to} className="btn-gold mt-4 h-10 px-5 text-[11.5px] sm:mt-6 sm:h-11 sm:px-6 sm:text-[12.5px]">
               {t(`home.${slide.key}.cta`)}
               <ArrowRight size={14} className="rtl:rotate-180" />
             </Link>
