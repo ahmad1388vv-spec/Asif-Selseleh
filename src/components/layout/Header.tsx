@@ -34,32 +34,24 @@ export default function Header() {
     setSearchOpen(false)
   }, [pathname])
 
-  return (
-    <>
-      <div className="hidden bg-ink text-ivory sm:block">
-        <div className="shell flex h-9 items-center justify-between text-[10.5px] font-medium uppercase tracking-[0.2em]">
-          <span className="flex items-center gap-2 text-ivory/80">
-            <span className="h-1 w-1 rounded-full bg-gold" />
-            {t('top.announce')}
-          </span>
-          <span className="hidden text-ivory/55 md:block">{t('top.curated')}</span>
-        </div>
-      </div>
+  const control =
+    'flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/30 bg-ivory/70 text-ink transition-colors duration-300 hover:border-gold hover:bg-gold-soft/60'
 
-      <header
-        className={clsx(
-          'sticky top-0 z-40 transition-all duration-500 ease-silk',
-          scrolled ? 'glass border-b border-line shadow-[0_10px_30px_-24px_rgba(37,37,37,0.5)]' : 'bg-ivory',
-        )}
-      >
-        <div className="shell flex h-16 items-center justify-between gap-2 lg:h-[78px] lg:gap-6">
+  return (
+    <header
+      className={clsx(
+        'sticky top-0 z-40 border-b transition-all duration-500 ease-silk',
+        scrolled ? 'glass border-gold/30 shadow-[0_10px_30px_-24px_rgba(37,37,37,0.5)]' : 'border-gold/20 bg-cream',
+      )}
+    >
+      <div className="shell flex h-14 items-center justify-between gap-2 lg:h-16 lg:gap-6">
           {/* Brand: on mobile this group sits on the right; on desktop at the start. */}
           <div className="order-2 flex items-center gap-1 sm:order-1 sm:gap-2">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label={t('common.mainMenu')}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-sand"
+              className={control}
             >
               <Menu size={20} strokeWidth={1.7} />
             </button>
@@ -101,7 +93,7 @@ export default function Header() {
             <Link
               to="/cart"
               aria-label={t('common.cart')}
-              className="order-1 relative flex h-10 w-10 items-center justify-center gap-1.5 rounded-full bg-ink text-ivory transition-all duration-300 hover:bg-ink-soft sm:order-5 sm:w-auto sm:px-3.5"
+              className="relative order-1 flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-gold bg-gold text-ink transition-colors duration-300 hover:border-gold-deep hover:bg-gold-deep sm:order-5 sm:w-auto sm:px-3.5"
             >
               <ShoppingBag size={16} strokeWidth={1.8} />
               <span className="tabular text-[11px] font-semibold sm:text-[12px]">{cartCount}</span>
@@ -111,7 +103,7 @@ export default function Header() {
               type="button"
               onClick={() => setSearchOpen((v) => !v)}
               aria-label={t('common.search')}
-              className="order-2 flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-sand sm:order-1 sm:h-9 sm:w-9"
+              className={clsx(control, 'order-2 sm:order-1')}
             >
               {searchOpen ? <X size={17} strokeWidth={1.8} /> : <Search size={17} strokeWidth={1.8} />}
             </button>
@@ -123,7 +115,7 @@ export default function Header() {
             <Link
               to="/wishlist"
               aria-label={t('common.wishlist')}
-              className="order-4 relative hidden h-9 w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-sand sm:flex"
+              className={clsx(control, 'relative order-4 hidden sm:flex')}
             >
               <Heart size={17} strokeWidth={1.8} />
               {wishlist.length > 0 && (
@@ -136,7 +128,7 @@ export default function Header() {
             <Link
               to={user ? '/profile' : '/login'}
               aria-label={user ? t('common.profile') : t('common.login')}
-              className="order-5 hidden h-9 w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-sand sm:flex"
+              className={clsx(control, 'order-5 hidden sm:flex')}
             >
               <UserRound size={17} strokeWidth={1.8} />
             </Link>
@@ -150,7 +142,7 @@ export default function Header() {
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="overflow-hidden border-t border-line bg-white/70"
+              className="overflow-hidden border-t border-gold/20 bg-ivory"
             >
               <form
                 action="/products"
@@ -176,7 +168,6 @@ export default function Header() {
             </motion.div>
           )}
         </AnimatePresence>
-      </header>
-    </>
+    </header>
   )
 }
