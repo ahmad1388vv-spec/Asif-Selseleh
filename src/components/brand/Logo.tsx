@@ -7,6 +7,7 @@ interface LogoProps {
   size?: 'sm' | 'md' | 'lg'
   withWord?: boolean
   className?: string
+  wordClassName?: string
   to?: string
 }
 
@@ -28,7 +29,14 @@ export function LogoMark({ size = 30, variant = 'ink' }: { size?: number; varian
   )
 }
 
-export default function Logo({ variant = 'ink', size = 'md', withWord = true, className, to = '/' }: LogoProps) {
+export default function Logo({
+  variant = 'ink',
+  size = 'md',
+  withWord = true,
+  className,
+  wordClassName,
+  to = '/',
+}: LogoProps) {
   return (
     <Link
       to={to}
@@ -44,6 +52,7 @@ export default function Logo({ variant = 'ink', size = 'md', withWord = true, cl
             'font-display font-semibold uppercase leading-none tracking-[0.2em]',
             SIZES[size],
             variant === 'ivory' ? 'text-ivory' : 'text-ink',
+            wordClassName,
           )}
         >
           Selseleh

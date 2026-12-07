@@ -64,7 +64,7 @@ export default function Header() {
               <Menu size={20} strokeWidth={1.7} />
             </button>
 
-            <Logo size="md" className="shrink-0" />
+            <Logo size="md" className="shrink-0" wordClassName="hidden sm:inline" />
           </div>
 
           <nav className="order-2 hidden items-center gap-1 lg:flex" aria-label="Primary">
