@@ -4,6 +4,7 @@ import Header from './Header'
 import Footer from './Footer'
 import Sidebar from './Sidebar'
 import BottomNav from './BottomNav'
+import WhatsAppButton from './WhatsAppButton'
 import Toaster from './Toaster'
 import PageFold from './PageFold'
 import { useAppStore } from '../../store/useStore'
@@ -36,6 +37,7 @@ export default function Layout() {
       </main>
       <Footer />
       <BottomNav />
+      <WhatsAppButton />
       <Sidebar />
       <Toaster />
       <PageFold />
