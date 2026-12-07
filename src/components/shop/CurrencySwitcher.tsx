@@ -5,16 +5,25 @@ import { clsx } from 'clsx'
 import { useAppStore, useT } from '../../store/useStore'
 import { CURRENCIES, CURRENCY_ORDER, currencyLabel } from '../../lib/currency'
 
-export default function CurrencySwitcher({ compact = false }: { compact?: boolean }) {
+interface CurrencySwitcherProps {
+  compact?: boolean
+  /** Controlled mode: the button only toggles, the panel lives elsewhere. */
+  open?: boolean
+  onToggle?: () => void
+}
+
+export default function CurrencySwitcher({ compact = false, open: openProp, onToggle }: CurrencySwitcherProps) {
   const currency = useAppStore((s) => s.currency)
   const setCurrency = useAppStore((s) => s.setCurrency)
   const lang = useAppStore((s) => s.lang)
   const t = useT()
-  const [open, setOpen] = useState(false)
+  const [uncontrolledOpen, setOpen] = useState(false)
+  const controlled = openProp !== undefined
+  const open = controlled ? !!openProp : uncontrolledOpen
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!open) return
+    if (!open || controlled) return
     const onDown = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
     }
@@ -25,18 +34,21 @@ export default function CurrencySwitcher({ compact = false }: { compact?: boolea
       document.removeEventListener('mousedown', onDown)
       document.removeEventListener('keydown', onKey)
     }
-  }, [open])
+  }, [open, controlled])
 
   return (
     <div className="relative" ref={ref}>
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => (controlled ? onToggle?.() : setOpen((v) => !v))}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={t('common.currency')}
         className={clsx(
-          'group flex h-9 items-center gap-1 rounded-full border border-gold/30 bg-ivory/70 px-2.5 text-[11.5px] font-semibold text-ink transition-colors duration-300 hover:border-gold hover:bg-gold-soft/60 sm:gap-1.5 sm:px-3 sm:text-[12px]',
+          'group flex h-9 items-center gap-1 rounded-full border px-2.5 text-[11.5px] font-semibold text-ink transition-colors duration-300 sm:gap-1.5 sm:px-3 sm:text-[12px]',
+          open
+            ? 'border-gold bg-gold-soft/60'
+            : 'border-gold/30 bg-ivory/70 hover:border-gold hover:bg-gold-soft/60',
           compact && 'h-8 px-2.5',
         )}
       >
@@ -52,7 +64,7 @@ export default function CurrencySwitcher({ compact = false }: { compact?: boolea
       </button>
 
       <AnimatePresence>
-        {open && (
+        {!controlled && open && (
           <motion.div
             initial={{ opacity: 0, y: -6, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}

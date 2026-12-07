@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, Globe2, RotateCcw, ShieldCheck } from 'lucide-react'
 import HeroSlider from '../components/shop/HeroSlider'
-import SearchBar from '../components/shop/SearchBar'
 import CategoryRail from '../components/shop/CategoryRail'
 import ProductCard from '../components/shop/ProductCard'
 import ProductRail from '../components/shop/ProductRail'
@@ -35,12 +34,7 @@ export default function Home() {
       {/* 1 · Hero — full-bleed, edge to edge */}
       <HeroSlider />
 
-      {/* 2 · Search — directly below the hero on mobile */}
-      <div className="mt-4 lg:hidden">
-        <SearchBar />
-      </div>
-
-      {/* 3 · Categories — directly below the search */}
+      {/* 2 · Categories — directly below the hero */}
       <section className="mt-5 lg:mt-12" aria-label={t('home.catTitle')}>
         <div className="shell mb-5 hidden items-end justify-between gap-4 lg:flex">
           <div>
@@ -58,7 +52,7 @@ export default function Home() {
         <CategoryRail />
       </section>
 
-      {/* 4 · Products — directly below the categories */}
+      {/* 3 · Products — directly below the categories */}
       <section className="mt-8 lg:mt-16" aria-label={t('home.bestSellers')}>
         <div className="shell">
           <SectionHeading
@@ -73,7 +67,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5 · Promotional banner — directly below the product section */}
+      {/* 4 · Promotional banner — directly below the product section */}
       <div className="mt-8 lg:mt-20">
         <PromoBanner />
       </div>

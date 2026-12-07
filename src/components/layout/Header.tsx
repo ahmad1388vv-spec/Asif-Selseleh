@@ -5,6 +5,7 @@ import { Heart, Menu, Search, ShoppingBag, UserRound, X } from 'lucide-react'
 import { clsx } from 'clsx'
 import Logo from '../brand/Logo'
 import CurrencySwitcher from '../shop/CurrencySwitcher'
+import CurrencyPanel from '../shop/CurrencyPanel'
 import { useAppStore, useT, useUI } from '../../store/useStore'
 import { HEADER_NAV } from '../../lib/nav'
 import { dirOf } from '../../lib/i18n'
@@ -18,6 +19,7 @@ export default function Header() {
   const setSidebarOpen = useUI((s) => s.setSidebarOpen)
   const [scrolled, setScrolled] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+  const [currencyOpen, setCurrencyOpen] = useState(false)
   const { pathname } = useLocation()
 
   const cartCount = cart.reduce((n, l) => n + l.qty, 0)
@@ -32,6 +34,7 @@ export default function Header() {
 
   useEffect(() => {
     setSearchOpen(false)
+    setCurrencyOpen(false)
   }, [pathname])
 
   const control =
@@ -45,8 +48,8 @@ export default function Header() {
       )}
     >
       <div className="shell flex h-14 items-center justify-between gap-2 lg:h-16 lg:gap-6">
-          {/* Brand: on mobile this group sits on the right; on desktop at the start. */}
-          <div className="order-2 flex items-center gap-1 sm:order-1 sm:gap-2">
+          {/* Brand: menu button in the corner, logo beside it. */}
+          <div className="order-1 flex items-center gap-1 sm:gap-2">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
@@ -89,7 +92,7 @@ export default function Header() {
           </nav>
 
           {/* Mobile: cart, search, currency on the left. Desktop: search, currency, wishlist, account, cart. */}
-          <div className="order-1 flex items-center gap-1.5 sm:order-3 sm:gap-2">
+          <div className="order-2 flex items-center gap-1.5 sm:order-3 sm:gap-2">
             <Link
               to="/cart"
               aria-label={t('common.cart')}
@@ -101,7 +104,10 @@ export default function Header() {
 
             <button
               type="button"
-              onClick={() => setSearchOpen((v) => !v)}
+              onClick={() => {
+                setSearchOpen((v) => !v)
+                setCurrencyOpen(false)
+              }}
               aria-label={t('common.search')}
               className={clsx(control, 'order-2 sm:order-1')}
             >
@@ -109,7 +115,13 @@ export default function Header() {
             </button>
 
             <div className="order-3 sm:order-2">
-              <CurrencySwitcher />
+              <CurrencySwitcher
+                open={currencyOpen}
+                onToggle={() => {
+                  setCurrencyOpen((v) => !v)
+                  setSearchOpen(false)
+                }}
+              />
             </div>
 
             <Link
@@ -165,6 +177,20 @@ export default function Header() {
                   {t('common.search')}
                 </button>
               </form>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {currencyOpen && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden border-t border-gold/20 bg-ivory"
+            >
+              <CurrencyPanel onClose={() => setCurrencyOpen(false)} />
             </motion.div>
           )}
         </AnimatePresence>
