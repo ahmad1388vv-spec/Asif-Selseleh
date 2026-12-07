@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Heart, Menu, Search, ShoppingBag, UserRound, X } from 'lucide-react'
 import { clsx } from 'clsx'
 import Logo from '../brand/Logo'
 import CurrencySwitcher from '../shop/CurrencySwitcher'
 import CurrencyPanel from '../shop/CurrencyPanel'
+import CartSheet from '../shop/CartSheet'
+import AuthModal from './AuthModal'
 import { useAppStore, useT, useUI } from '../../store/useStore'
 import { HEADER_NAV } from '../../lib/nav'
 import { dirOf } from '../../lib/i18n'
@@ -20,7 +22,11 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [currencyOpen, setCurrencyOpen] = useState(false)
+  const [cartOpen, setCartOpen] = useState(false)
+  const [authOpen, setAuthOpen] = useState(false)
+  const [pendingPath, setPendingPath] = useState<string | null>(null)
   const { pathname } = useLocation()
+  const navigate = useNavigate()
 
   const cartCount = cart.reduce((n, l) => n + l.qty, 0)
   const dir = dirOf(lang)
@@ -35,12 +41,42 @@ export default function Header() {
   useEffect(() => {
     setSearchOpen(false)
     setCurrencyOpen(false)
+    setCartOpen(false)
+    setAuthOpen(false)
+    setPendingPath(null)
   }, [pathname])
 
   const control =
     'flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/30 bg-ivory/70 text-ink transition-colors duration-300 hover:border-gold hover:bg-gold-soft/60'
 
+  const openAuth = () => {
+    setSearchOpen(false)
+    setCurrencyOpen(false)
+    setCartOpen(false)
+    setAuthOpen(true)
+  }
+
+  /** Cart actions require an account: sign in first, then continue to the page. */
+  const goProtected = (path: string) => {
+    setCartOpen(false)
+    if (user) {
+      navigate(path)
+      return
+    }
+    setPendingPath(path)
+    openAuth()
+  }
+
+  const handleSignedIn = () => {
+    setAuthOpen(false)
+    if (pendingPath) {
+      navigate(pendingPath)
+      setPendingPath(null)
+    }
+  }
+
   return (
+    <>
     <header
       className={clsx(
         'sticky top-0 z-40 border-b transition-all duration-500 ease-silk',
@@ -57,6 +93,15 @@ export default function Header() {
               className={control}
             >
               <Menu size={20} strokeWidth={1.7} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => (user ? navigate('/profile') : openAuth())}
+              aria-label={user ? t('common.profile') : t('common.login')}
+              className={clsx(control, 'sm:hidden')}
+            >
+              <UserRound size={17} strokeWidth={1.8} />
             </button>
 
             <Logo size="md" className="shrink-0" wordClassName="hidden sm:inline" />
@@ -95,8 +140,15 @@ export default function Header() {
           <div className="order-2 flex items-center gap-1.5 sm:order-3 sm:gap-2">
             <Link
               to="/cart"
+              onClick={(e) => {
+                if (window.matchMedia('(max-width: 639px)').matches) {
+                  e.preventDefault()
+                  setAuthOpen(false)
+                  setCartOpen(true)
+                }
+              }}
               aria-label={t('common.cart')}
-              className="relative order-1 flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-gold bg-gold text-ink transition-colors duration-300 hover:border-gold-deep hover:bg-gold-deep sm:order-5 sm:w-auto sm:px-3.5"
+              className="relative order-3 flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-gold bg-gold text-ink transition-colors duration-300 hover:border-gold-deep hover:bg-gold-deep sm:order-5 sm:w-auto sm:px-3.5"
             >
               <ShoppingBag size={16} strokeWidth={1.8} />
               <span className="tabular text-[11px] font-semibold sm:text-[12px]">{cartCount}</span>
@@ -114,7 +166,7 @@ export default function Header() {
               {searchOpen ? <X size={17} strokeWidth={1.8} /> : <Search size={17} strokeWidth={1.8} />}
             </button>
 
-            <div className="order-3 sm:order-2">
+            <div className="order-1 sm:order-2">
               <CurrencySwitcher
                 open={currencyOpen}
                 onToggle={() => {
@@ -195,5 +247,16 @@ export default function Header() {
           )}
         </AnimatePresence>
     </header>
+
+    <CartSheet open={cartOpen} onClose={() => setCartOpen(false)} onGo={goProtected} />
+    <AuthModal
+      open={authOpen}
+      onClose={() => {
+        setAuthOpen(false)
+        setPendingPath(null)
+      }}
+      onSuccess={handleSignedIn}
+    />
+    </>
   )
 }
