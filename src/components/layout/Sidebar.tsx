@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { LogOut, ShoppingBag, UserRound, X } from 'lucide-react'
@@ -9,6 +9,20 @@ import { dirOf } from '../../lib/i18n'
 import LanguageSwitcher from '../shop/LanguageSwitcher'
 import CurrencySwitcher from '../shop/CurrencySwitcher'
 import { LogoMark } from '../brand/Logo'
+
+/** The menu button sits at the end of the bar on mobile and at the start from sm up. */
+function useIsDesktop() {
+  const [isDesktop, setIsDesktop] = useState(() => window.matchMedia('(min-width: 640px)').matches)
+
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 640px)')
+    const onChange = () => setIsDesktop(query.matches)
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  }, [])
+
+  return isDesktop
+}
 
 export default function Sidebar() {
   const open = useUI((s) => s.sidebarOpen)
@@ -21,7 +35,16 @@ export default function Sidebar() {
   const wishlist = useAppStore((s) => s.wishlist)
   const location = useLocation()
   const dir = dirOf(lang)
-  const offscreen = dir === 'rtl' ? '100%' : '-100%'
+  const isDesktop = useIsDesktop()
+  // Slide in from the same side as the menu button that opened the drawer.
+  const fromStart = isDesktop
+  const offscreen = fromStart
+    ? dir === 'rtl'
+      ? '100%'
+      : '-100%'
+    : dir === 'rtl'
+      ? '-100%'
+      : '100%'
 
   useEffect(() => setOpen(false), [location.pathname, setOpen])
 
@@ -55,7 +78,10 @@ export default function Sidebar() {
             animate={{ x: 0 }}
             exit={{ x: offscreen }}
             transition={{ type: 'spring', stiffness: 260, damping: 32 }}
-            className="glass absolute inset-y-0 start-0 flex w-[min(89vw,404px)] flex-col rounded-e-[28px] border-e border-white/60 shadow-lift"
+            className={clsx(
+              'glass absolute inset-y-0 flex w-[min(89vw,404px)] flex-col border-white/60 shadow-lift',
+              fromStart ? 'start-0 rounded-e-[28px] border-e' : 'end-0 rounded-s-[28px] border-s',
+            )}
             aria-label={t('common.mainMenu')}
           >
             {/* Account */}
