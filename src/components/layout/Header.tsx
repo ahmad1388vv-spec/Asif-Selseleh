@@ -1,23 +1,30 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Heart, Menu, Search, ShoppingBag, UserRound, X } from 'lucide-react'
+import { Coins, Heart, Menu, Search, ShoppingBag, UserRound, X } from 'lucide-react'
 import { clsx } from 'clsx'
 import Logo from '../brand/Logo'
 import CurrencySwitcher from '../shop/CurrencySwitcher'
+import HeaderSheet from './HeaderSheet'
+import { AccountPanel, CartPanel, CurrencyPanel, SearchPanel } from './HeaderPanels'
 import { useAppStore, useT, useUI } from '../../store/useStore'
 import { HEADER_NAV } from '../../lib/nav'
 import { dirOf } from '../../lib/i18n'
+import { CURRENCIES } from '../../lib/currency'
+
+type HeaderPanel = 'cart' | 'search' | 'currency' | 'account'
 
 export default function Header() {
   const t = useT()
   const lang = useAppStore((s) => s.lang)
+  const currency = useAppStore((s) => s.currency)
   const cart = useAppStore((s) => s.cart)
   const wishlist = useAppStore((s) => s.wishlist)
   const user = useAppStore((s) => s.user)
   const setSidebarOpen = useUI((s) => s.setSidebarOpen)
   const [scrolled, setScrolled] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+  const [panel, setPanel] = useState<HeaderPanel | null>(null)
   const { pathname } = useLocation()
 
   const cartCount = cart.reduce((n, l) => n + l.qty, 0)
@@ -32,7 +39,10 @@ export default function Header() {
 
   useEffect(() => {
     setSearchOpen(false)
+    setPanel(null)
   }, [pathname])
+
+  const closePanel = () => setPanel(null)
 
   return (
     <>
@@ -53,18 +63,109 @@ export default function Header() {
         )}
       >
         <div className="shell flex h-16 items-center justify-between gap-2 lg:h-[78px] lg:gap-6">
-          {/* Brand: on mobile this group sits on the right; on desktop at the start. */}
+          {/* Mobile left: cart, search, currency. Desktop right: search, currency, wishlist, account, cart. */}
+          <div className="order-1 flex items-center gap-1.5 sm:order-3 sm:gap-2">
+            {/* Cart — pop-up on mobile, link on desktop */}
+            <button
+              type="button"
+              onClick={() => setPanel('cart')}
+              aria-label={t('common.cart')}
+              className="relative flex h-10 w-10 items-center justify-center rounded-full bg-gold text-ink shadow-gold transition-colors duration-300 hover:bg-gold-deep sm:hidden"
+            >
+              <ShoppingBag size={17} strokeWidth={1.8} />
+              <span className="tabular absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-ink px-1 text-[9px] font-bold text-ivory">
+                {cartCount}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setPanel('search')}
+              aria-label={t('common.search')}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/25 bg-cream text-gold-deep transition-colors duration-300 hover:bg-cream-deep sm:hidden"
+            >
+              <Search size={17} strokeWidth={1.8} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setPanel('currency')}
+              aria-label={t('common.currency')}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/25 bg-cream text-[13px] font-semibold text-gold-deep transition-colors duration-300 hover:bg-cream-deep sm:hidden"
+            >
+              <span className="tabular">{CURRENCIES[currency].symbol}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSearchOpen((v) => !v)}
+              aria-label={t('common.search')}
+              className="hidden h-9 w-9 items-center justify-center rounded-full border border-gold/25 bg-cream text-gold-deep transition-colors duration-300 hover:bg-cream-deep sm:flex"
+            >
+              {searchOpen ? <X size={17} strokeWidth={1.8} /> : <Search size={17} strokeWidth={1.8} />}
+            </button>
+
+            <div className="hidden sm:block">
+              <CurrencySwitcher />
+            </div>
+
+            <Link
+              to="/wishlist"
+              aria-label={t('common.wishlist')}
+              className="relative hidden h-9 w-9 items-center justify-center rounded-full border border-gold/25 bg-cream text-gold-deep transition-colors duration-300 hover:bg-cream-deep sm:flex"
+            >
+              <Heart size={17} strokeWidth={1.8} />
+              {wishlist.length > 0 && (
+                <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[9px] font-bold text-ink">
+                  {wishlist.length}
+                </span>
+              )}
+            </Link>
+
+            <Link
+              to={user ? '/profile' : '/login'}
+              aria-label={user ? t('common.profile') : t('common.login')}
+              className="hidden h-9 w-9 items-center justify-center rounded-full border border-gold/25 bg-cream text-gold-deep transition-colors duration-300 hover:bg-cream-deep sm:flex"
+            >
+              <UserRound size={17} strokeWidth={1.8} />
+            </Link>
+
+            <Link
+              to="/cart"
+              aria-label={t('common.cart')}
+              className="relative hidden h-9 items-center gap-1.5 rounded-full bg-gold px-3.5 text-ink transition-all duration-300 hover:bg-gold-deep sm:flex"
+            >
+              <ShoppingBag size={16} strokeWidth={1.8} />
+              <span className="tabular text-[11.5px] font-semibold">{cartCount}</span>
+            </Link>
+          </div>
+
+          {/* Mobile right: menu, logo, account. Desktop start: menu + logo. */}
           <div className="order-2 flex items-center gap-1 sm:order-1 sm:gap-2">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label={t('common.mainMenu')}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-sand"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gold/25 bg-cream text-gold-deep transition-colors duration-300 hover:bg-cream-deep"
             >
               <Menu size={20} strokeWidth={1.7} />
             </button>
 
-            <Logo size="md" className="shrink-0" />
+            <Logo size="md" withWord={false} className="shrink-0 sm:hidden" />
+            <Logo size="md" className="hidden shrink-0 sm:inline-flex" />
+
+            <button
+              type="button"
+              onClick={() => setPanel('account')}
+              aria-label={t('common.account')}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gold/25 bg-cream text-gold-deep transition-colors duration-300 hover:bg-cream-deep sm:hidden"
+            >
+              {user ? (
+                <span className="font-display text-[15px] font-semibold text-ink">{user.name.charAt(0)}</span>
+              ) : (
+                <UserRound size={18} strokeWidth={1.8} />
+              )}
+            </button>
           </div>
 
           <nav className="order-2 hidden items-center gap-1 lg:flex" aria-label="Primary">
@@ -95,52 +196,6 @@ export default function Header() {
               </NavLink>
             ))}
           </nav>
-
-          {/* Mobile: cart, search, currency on the left. Desktop: search, currency, wishlist, account, cart. */}
-          <div className="order-1 flex items-center gap-1.5 sm:order-3 sm:gap-2">
-            <Link
-              to="/cart"
-              aria-label={t('common.cart')}
-              className="order-1 relative flex h-10 w-10 items-center justify-center gap-1.5 rounded-full bg-ink text-ivory transition-all duration-300 hover:bg-ink-soft sm:order-5 sm:w-auto sm:px-3.5"
-            >
-              <ShoppingBag size={16} strokeWidth={1.8} />
-              <span className="tabular text-[11px] font-semibold sm:text-[12px]">{cartCount}</span>
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => setSearchOpen((v) => !v)}
-              aria-label={t('common.search')}
-              className="order-2 flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-sand sm:order-1 sm:h-9 sm:w-9"
-            >
-              {searchOpen ? <X size={17} strokeWidth={1.8} /> : <Search size={17} strokeWidth={1.8} />}
-            </button>
-
-            <div className="order-3 sm:order-2">
-              <CurrencySwitcher />
-            </div>
-
-            <Link
-              to="/wishlist"
-              aria-label={t('common.wishlist')}
-              className="order-4 relative hidden h-9 w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-sand sm:flex"
-            >
-              <Heart size={17} strokeWidth={1.8} />
-              {wishlist.length > 0 && (
-                <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[9px] font-bold text-ink">
-                  {wishlist.length}
-                </span>
-              )}
-            </Link>
-
-            <Link
-              to={user ? '/profile' : '/login'}
-              aria-label={user ? t('common.profile') : t('common.login')}
-              className="order-5 hidden h-9 w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-sand sm:flex"
-            >
-              <UserRound size={17} strokeWidth={1.8} />
-            </Link>
-          </div>
         </div>
 
         <AnimatePresence>
@@ -150,7 +205,7 @@ export default function Header() {
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="overflow-hidden border-t border-line bg-white/70"
+              className="hidden overflow-hidden border-t border-line bg-cream/40 sm:block"
             >
               <form
                 action="/products"
@@ -177,6 +232,22 @@ export default function Header() {
           )}
         </AnimatePresence>
       </header>
+
+      <HeaderSheet open={panel === 'cart'} onClose={closePanel} title={t('cart.title')} icon={ShoppingBag}>
+        <CartPanel onClose={closePanel} />
+      </HeaderSheet>
+
+      <HeaderSheet open={panel === 'search'} onClose={closePanel} title={t('common.search')} icon={Search}>
+        <SearchPanel onClose={closePanel} />
+      </HeaderSheet>
+
+      <HeaderSheet open={panel === 'currency'} onClose={closePanel} title={t('common.currency')} icon={Coins}>
+        <CurrencyPanel onClose={closePanel} />
+      </HeaderSheet>
+
+      <HeaderSheet open={panel === 'account'} onClose={closePanel} title={t('common.account')} icon={UserRound}>
+        <AccountPanel onClose={closePanel} />
+      </HeaderSheet>
     </>
   )
 }
