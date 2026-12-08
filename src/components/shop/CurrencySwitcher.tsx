@@ -54,12 +54,12 @@ export default function CurrencySwitcher({ compact = false }: { compact?: boolea
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: -6, scale: 0.97 }}
+            initial={{ opacity: 0, y: 6, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.97 }}
+            exit={{ opacity: 0, y: 6, scale: 0.97 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             role="listbox"
-            className="absolute end-0 top-[calc(100%+10px)] z-50 w-60 overflow-hidden rounded-2xl border border-line bg-white p-1.5 shadow-lift"
+            className="absolute bottom-[calc(100%+10px)] end-0 z-50 max-h-[min(60vh,320px)] w-[min(15rem,calc(100vw-3rem))] overflow-y-auto rounded-2xl border border-line bg-white p-1.5 shadow-lift"
           >
             <p className="px-3 pb-1.5 pt-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-ink-faint">
               {t('common.currency')}

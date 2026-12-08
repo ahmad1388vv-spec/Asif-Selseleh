@@ -14,7 +14,7 @@ export default function Toaster() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.98 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="flex items-center gap-2.5 rounded-full bg-ink px-5 py-3 text-[12.5px] font-medium text-ivory shadow-lift"
+            className="flex max-w-full items-center gap-2.5 rounded-full bg-ink px-5 py-3 text-[12.5px] font-medium text-ivory shadow-lift"
             role="status"
           >
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gold text-ink">

@@ -214,7 +214,7 @@ export default function Header() {
                   name="q"
                   autoFocus
                   placeholder={t('common.searchPh')}
-                  className="h-10 flex-1 bg-transparent text-[15px] text-ink placeholder:text-ink-faint focus:outline-none"
+                  className="h-10 min-w-0 flex-1 bg-transparent text-[15px] text-ink placeholder:text-ink-faint focus:outline-none"
                   dir={dir}
                 />
                 <button type="submit" className="btn-gold h-9 px-5 text-[12px]">
