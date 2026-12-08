@@ -43,23 +43,13 @@ export default function Header() {
 
   return (
     <>
-      <div className="hidden bg-ink text-ivory sm:block">
-        <div className="shell flex h-9 items-center justify-between text-[10.5px] font-medium uppercase tracking-[0.2em]">
-          <span className="flex items-center gap-2 text-ivory/80">
-            <span className="h-1 w-1 rounded-full bg-gold" />
-            {t('top.announce')}
-          </span>
-          <span className="hidden text-ivory/55 md:block">{t('top.curated')}</span>
-        </div>
-      </div>
-
       <header
         className={clsx(
           'sticky top-0 z-40 transition-all duration-500 ease-silk',
           scrolled ? 'glass border-b border-line shadow-[0_10px_30px_-24px_rgba(37,37,37,0.5)]' : 'bg-ivory',
         )}
       >
-        <div className="shell flex h-16 items-center justify-between gap-2 lg:h-[78px] lg:gap-6">
+        <div className="shell flex h-14 items-center justify-between gap-2 lg:h-[78px] lg:gap-6">
           {/* Start of the bar: menu, account shortcut, brand mark. In RTL the
               whole group mirrors to the right, so the drawer opens from the
               same side as the button that triggers it. */}
