@@ -36,7 +36,7 @@ export default function CurrencySwitcher({ compact = false }: { compact?: boolea
         aria-expanded={open}
         aria-label={t('common.currency')}
         className={clsx(
-          'group flex h-9 items-center gap-1 rounded-full border border-ink/10 bg-white/60 px-2.5 text-[11.5px] font-semibold text-ink transition-all duration-300 hover:border-ink/25 hover:bg-white sm:gap-1.5 sm:px-3 sm:text-[12px]',
+          'group flex h-9 items-center gap-1 rounded-full border border-ink/10 bg-sand px-2.5 text-[11.5px] font-semibold text-ink transition-all duration-300 hover:bg-sanddeep sm:gap-1.5 sm:px-3 sm:text-[12px]',
           compact && 'h-8 px-2.5',
         )}
       >
