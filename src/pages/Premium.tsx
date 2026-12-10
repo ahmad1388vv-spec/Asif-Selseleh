@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom'
 import {
   ArrowRight,
   BadgeCheck,
-  Check,
   Crown,
   Gem,
   Headphones,
@@ -11,11 +10,8 @@ import {
   Sparkles,
   Truck,
 } from 'lucide-react'
-import { clsx } from 'clsx'
-import Price from '../components/ui/Price'
 import VipProductCarousel from '../components/vip/VipProductCarousel'
-import { useApprovedProducts, useAppStore, useT } from '../store/useStore'
-import { PREMIUM_TIERS } from '../data/content'
+import { useApprovedProducts, useT } from '../store/useStore'
 
 const BENEFITS = [
   { icon: Sparkles, title: 'vip.benefit.1.title', sub: 'vip.benefit.1.sub' },
@@ -32,7 +28,6 @@ const TRUST = [
 
 export default function Premium() {
   const t = useT()
-  const lang = useAppStore((s) => s.lang)
   const products = useApprovedProducts()
   const vipProducts = [...products]
     .sort((a, b) => b.rating - a.rating || b.reviews - a.reviews)
@@ -142,58 +137,6 @@ export default function Premium() {
           subtitle={t('vip.pickedCount', { n: vipProducts.length })}
           className="mt-7"
         />
-      </section>
-
-      {/* Membership plans (preserved from the existing membership feature) */}
-      <section className="shell">
-        <div className="grid gap-4 lg:grid-cols-3">
-          {PREMIUM_TIERS.map((tier) => (
-            <div
-              key={tier.id}
-              className={clsx(
-                'relative flex flex-col rounded-[26px] border p-6 sm:p-7',
-                tier.popular ? 'border-gold bg-gold/[0.08]' : 'border-white/10 bg-white/[0.03]',
-              )}
-            >
-              {tier.popular && (
-                <span className="absolute -top-3 start-6 rounded-full bg-gold px-3 py-1 text-[9.5px] font-bold uppercase tracking-[0.16em] text-navy">
-                  {t('premium.popular')}
-                </span>
-              )}
-              <Crown size={20} className="text-gold" />
-              <h2 className="mt-4 font-display text-[26px] font-semibold text-ivory">
-                {lang === 'fa' ? tier.nameFa : lang === 'ps' ? tier.namePs : tier.name}
-              </h2>
-              <div className="mt-2 flex items-end gap-1.5">
-                <Price usd={tier.priceUSD} className="text-[30px] text-gold" />
-                <span className="pb-1 text-[11px] text-ivory/45">/ {t('premium.perYear')}</span>
-              </div>
-
-              <ul className="mt-6 flex-1 space-y-2.5">
-                {tier.perks.map((p) => (
-                  <li key={p} className="flex items-start gap-2 text-[12.5px]">
-                    <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-gold text-navy">
-                      <Check size={9} strokeWidth={4} />
-                    </span>
-                    <span className="text-ivory/75">{t(p)}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <Link
-                to="/register"
-                className={clsx(
-                  'mt-7 flex h-11 items-center justify-center rounded-full text-[12.5px] font-semibold transition-colors',
-                  tier.popular
-                    ? 'bg-gold text-navy hover:bg-gold-deep'
-                    : 'border border-ivory/25 text-ivory hover:border-gold hover:text-gold',
-                )}
-              >
-                {t('premium.cta')}
-              </Link>
-            </div>
-          ))}
-        </div>
       </section>
     </div>
   )

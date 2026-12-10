@@ -106,36 +106,6 @@ export const CAREERS = [
   },
 ]
 
-export const PREMIUM_TIERS = [
-  {
-    id: 'atelier',
-    name: 'Atelier',
-    nameFa: 'آتلیه',
-    namePs: 'اتلیه',
-    priceUSD: 79,
-    popular: false,
-    perks: ['premium.benefit1', 'premium.benefit2'],
-  },
-  {
-    id: 'silk-road',
-    name: 'Silk Road',
-    nameFa: 'جادهٔ ابریشم',
-    namePs: 'ورېښم لار',
-    priceUSD: 149,
-    popular: true,
-    perks: ['premium.benefit1', 'premium.benefit2', 'premium.benefit3'],
-  },
-  {
-    id: 'patron',
-    name: 'Patron',
-    nameFa: 'حامی',
-    namePs: 'ملاتړی',
-    priceUSD: 289,
-    popular: false,
-    perks: ['premium.benefit1', 'premium.benefit2', 'premium.benefit3', 'premium.benefit4'],
-  },
-]
-
 export const REVIEW_POOL = [
   { name: 'Laila A.', rating: 5, date: '2026-11-02', body: 'Arrived faster than expected and the packaging alone felt like a gift. The colour is deeper in person.' },
   { name: 'Reza M.', rating: 5, date: '2026-10-19', body: 'Third order from this maker. Nothing has ever arrived damaged, and the quality is consistent.' },
